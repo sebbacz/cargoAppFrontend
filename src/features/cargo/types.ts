@@ -6,6 +6,16 @@ export type UldBooking = {
     position: string | null
 }
 
+// sent by the backend, which validates positions ->>>> rightSide and leftSide pair up per row, nose to tail.
+export type FloorPlanLayout = {
+    aircraftType: string
+    nose: string[]
+    rightSide: string[]
+    leftSide: string[]
+    tail: string[]
+    cargoDoor: string
+}
+
 export type FlightLoad = {
     flightNumber: string
     scheduledDepartureDate: string
@@ -13,6 +23,7 @@ export type FlightLoad = {
     destination: string
     finalised: boolean
     bookings: UldBooking[]
+    floorPlan: FloorPlanLayout
 }
 
 export type CheckKind = 'HARD' | 'SOFT'

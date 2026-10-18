@@ -1,4 +1,13 @@
 export type FlightState = 'SCHEDULED' | 'DEPARTED' | 'LANDED'
+
+export const FLIGHT_STATES: FlightState[] = ['SCHEDULED', 'DEPARTED', 'LANDED']
+
+export const FLIGHT_STATE_LABEL: Record<FlightState, string> = {
+    SCHEDULED: 'Scheduled',
+    DEPARTED: 'Departed',
+    LANDED: 'Landed',
+}
+
 export type DelayType = 'DEPARTURE' | 'ARRIVAL'
 
 export type Delay = {
@@ -9,6 +18,9 @@ export type Delay = {
     description: string
 }
 
+export type DelayInput = Omit<Delay, 'id'>
+
+// all times are ISO UTC
 export type Flight = {
     flightNumber: string
     scheduledDepartureDate: string
