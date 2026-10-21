@@ -1,6 +1,5 @@
-import {Alert, Button, Stack, Typography} from '@mui/material'
+import {Alert, Button, Stack, Typography, CircularProgress} from '@mui/material'
 import {Link} from 'react-router'
-import {DelayedSpinner} from '@/components/ui/DelayedSpinner'
 import {FlightSummary} from '@/features/flights/components/FlightSummary'
 import {useFlights} from '@/features/flights/hooks/useFlights'
 
@@ -14,7 +13,7 @@ export function HomePage() {
                 <Typography variant="h4" component="h1">Today</Typography>
                 <Typography color="text.secondary">Brussels local date · updates every 10 seconds.</Typography>
             </div>
-            {isLoading && <DelayedSpinner label="Loading flights" />}
+            {isLoading && <CircularProgress/>}
             {isError && <Alert severity="error">Flights could not be loaded. Retrying every 10 seconds.</Alert>}
             {flights && <FlightSummary flights={flights} />}
             <Stack direction="row">
