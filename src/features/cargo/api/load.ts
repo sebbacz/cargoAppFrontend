@@ -1,13 +1,14 @@
 import {axiosInstance} from '@/lib/axios'
 import {type FlightKey, flightPath} from '@/types/FlightKey'
 import type {CheckReport, FlightLoad} from '../types'
+import {flightLoadSchema} from '../schemas'
 
 const url = (key: FlightKey) => `/api/flights/${flightPath(key)}/load`
 
 // fetches the booked ULDs of a flight, where they are placed and the deck layout
 export async function getFlightLoad(key: FlightKey): Promise<FlightLoad> {
-    const {data: load} = await axiosInstance.get<FlightLoad>(url(key))
-    return load
+    const {data} = await axiosInstance.get(url(key))
+    return flightLoadSchema.parse(data)
 }
 
 // places a booked ULD on a deck position (only while the loading window is open)

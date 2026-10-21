@@ -1,9 +1,13 @@
-import {AppBar, Button, Toolbar, Typography} from '@mui/material'
+import {useContext} from 'react'
+import {AppBar, Box, Button, Toolbar, Typography} from '@mui/material'
 import {Link, useMatch} from 'react-router'
+import SecurityContext from '@/context/SecurityContext'
 
 
 export function NavBar() {
     const onFlights = !!useMatch('/flights/*')
+    const {isInitialised, isAuthenticated, loggedInUser, login, logout} = useContext(SecurityContext)
+
     return (
         <AppBar position="sticky">
             <Toolbar>
@@ -15,6 +19,15 @@ export function NavBar() {
                         aria-current={onFlights ? 'page' : undefined}>
                     Flights
                 </Button>
+                <Box sx={{ml: 'auto', display: 'flex', alignItems: 'center', gap: 1}}>
+                    {!isInitialised ? <Typography variant="body2">Checking login…</Typography>
+                        : isAuthenticated
+                            ? <>
+                                <Typography variant="body2">{loggedInUser?.name}</Typography>
+                                <Button color="inherit" onClick={logout}>Log out</Button>
+                            </>
+                            : <Button color="inherit" onClick={login}>Log in</Button>}
+                </Box>
             </Toolbar>
         </AppBar>
     )

@@ -21,7 +21,7 @@ export default defineConfig([
   },
 
   {
-    files: ['src/components/**', 'src/hooks/**', 'src/lib/**', 'src/types/**', 'src/utils/**'],
+    files: ['src/components/**', 'src/context/**', 'src/hooks/**', 'src/lib/**', 'src/types/**', 'src/utils/**'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{group: ['@/features/**', '@/pages/**'], message: 'Shared code imports no features or pages.'}],
