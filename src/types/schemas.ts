@@ -1,8 +1,8 @@
 import {z} from 'zod'
-import {nowInBrussels} from '@/utils/brusselsTime'
+import {toDateTimeInput} from '@/utils/brusselsTime'
 
 
-// form validation: the schema holds the rules, the form type is inferred from it.
+// form validation rules
 export const delayFormSchema = z.object({
     type: z.enum(['DEPARTURE', 'ARRIVAL']),
     minutes: z.number('Enter a number of minutes')
@@ -19,7 +19,7 @@ export type DelayFormData = z.infer<typeof delayFormSchema>
 export const actualTimeFormSchema = z.object({
     time: z.string()
         .min(1, 'Required')
-        .refine(time => time <= nowInBrussels(), 'Cannot lie in the future'),
+        .refine(time => time <= toDateTimeInput(new Date()), 'Cannot lie in the future'),
 })
 
 export type ActualTimeFormData = z.infer<typeof actualTimeFormSchema>
@@ -48,4 +48,28 @@ export const flightSchema = z.object({
     ata: z.string().nullable(),
     loadFinalised: z.boolean(),
     delays: z.array(delaySchema),
+})
+
+// checks the backend,  load that does not match fails here
+export const flightLoadSchema = z.object({
+    flightNumber: z.string(),
+    scheduledDepartureDate: z.string(),
+    departureAirport: z.string(),
+    destination: z.string(),
+    finalised: z.boolean(),
+    bookings: z.array(z.object({
+        uldCode: z.string(),
+        weight: z.number(),
+        unit: z.string(),
+        destination: z.string(),
+        position: z.string().nullable(),
+    })),
+    floorPlan: z.object({
+        aircraftType: z.string(),
+        nose: z.array(z.string()),
+        rightSide: z.array(z.string()),
+        leftSide: z.array(z.string()),
+        tail: z.array(z.string()),
+        cargoDoor: z.string(),
+    }),
 })
