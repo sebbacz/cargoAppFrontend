@@ -4,8 +4,3 @@ export type FlightKey = {
     scheduledDepartureDate: string
     departureAirport: string
 }
-
-
-export function flightPath({flightNumber, scheduledDepartureDate, departureAirport}: FlightKey) {
-    return `${flightNumber}/${scheduledDepartureDate}/${departureAirport}`
-}

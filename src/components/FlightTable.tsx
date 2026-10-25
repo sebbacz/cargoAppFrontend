@@ -1,7 +1,8 @@
 import {useState} from 'react'
 import {
-    Button,
-    Link,
+    Alert,
+    CircularProgress,
+    MenuItem,
     Paper,
     Stack,
     Table,
@@ -12,61 +13,54 @@ import {
     TableRow,
     TextField,
 } from '@mui/material'
+import {useNavigate} from 'react-router'
+import {useFlights} from '@/hooks/useFlights'
+import {flightPath} from '@/utils/flightPath'
 import {formatBrusselsTime} from '@/utils/brusselsTime'
-import {type Flight, FLIGHT_STATE_LABEL, FLIGHT_STATES, type FlightState} from '../types'
+import {FLIGHT_STATE_LABEL, FLIGHT_STATES} from '@/types/Flight'
 import {EstimateCell} from './EstimateCell'
 import {FlightStateChip} from './FlightStateChip'
 
-interface FlightTableProps {
-    flights: Flight[]
-    onSelect: (flight: Flight) => void
-}
-
-// plain controlled inputs with useState
-export function FlightTable({flights, onSelect}: FlightTableProps) {
+export function FlightTable() {
+    const {isLoading, isError, flights} = useFlights()
+    const navigate = useNavigate()
     const [search, setSearch] = useState('')
-    const [state, setState] = useState<FlightState | ''>('')
+    const [state, setState] = useState('ALL')
 
-    // flight is shown when its number or one of its airports matches the search and its state matches.
-    function matchesFilters(flight: Flight) {
-        const text = search.trim().toUpperCase()
-        const matchesText = text === ''
-            || flight.flightNumber.includes(text)
+    if (isLoading) return <CircularProgress/>
+    if (isError || !flights) return <Alert severity="error">Flights could not be loaded.</Alert>
+
+    const text = search.toUpperCase()
+
+    const shownFlights = flights.filter(flight => {
+        const matchesText = flight.flightNumber.includes(text)
             || flight.departureAirport.includes(text)
             || flight.arrivalAirport.includes(text)
-        const matchesState = state === '' || flight.state === state
+        const matchesState = state === 'ALL' || flight.state === state
         return matchesText && matchesState
-    }
-
-    // shows all flights again
-    function clearFilters() {
-        setSearch('')
-        setState('')
-    }
-
-    const shownFlights = flights.filter(matchesFilters)
+    })
 
     return (
         <Stack spacing={2}>
-            <Stack direction={{xs: 'column', sm: 'row'}} spacing={2}>
+            <Stack direction="row" spacing={2}>
                 <TextField
                     label="Flight number or airport"
                     size="small"
                     value={search}
-                    onChange={event => setSearch(event.target.value)}
+                    onChange={e => setSearch(e.target.value)}
                 />
                 <TextField
                     select
                     label="State"
                     size="small"
-                    // al lstates has an empty value, so MUI would leave the label on top of it.
-                    slotProps={{select: {native: true}, inputLabel: {shrink: true}}}
                     sx={{minWidth: 160}}
                     value={state}
-                    onChange={event => setState(event.target.value as FlightState | '')}
+                    onChange={e => setState(e.target.value)}
                 >
-                    <option value="">All states</option>
-                    {FLIGHT_STATES.map(s => <option key={s} value={s}>{FLIGHT_STATE_LABEL[s]}</option>)}
+                    <MenuItem value="ALL">All states</MenuItem>
+                    {FLIGHT_STATES.map(s => (
+                        <MenuItem key={s} value={s}>{FLIGHT_STATE_LABEL[s]}</MenuItem>
+                    ))}
                 </TextField>
             </Stack>
 
@@ -89,27 +83,17 @@ export function FlightTable({flights, onSelect}: FlightTableProps) {
                     <TableBody>
                         {shownFlights.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={10} align="center">
-                                    {flights.length === 0 ? 'No flights.' : (
-                                        <>
-                                            No flights match the filters.{' '}
-                                            <Button size="small" onClick={clearFilters}>Clear filters</Button>
-                                        </>
-                                    )}
-                                </TableCell>
+                                <TableCell colSpan={10} align="center">No flights found.</TableCell>
                             </TableRow>
                         )}
                         {shownFlights.map(flight => (
                             <TableRow
-                                key={`${flight.flightNumber}/${flight.scheduledDepartureDate}/${flight.departureAirport}`}
+                                key={flightPath(flight)}
                                 hover
-                                onClick={() => onSelect(flight)}
+                                onClick={() => navigate(`/flights/${flightPath(flight)}`)}
                                 sx={{cursor: 'pointer'}}
                             >
-                                <TableCell>
-                                    {/* focusable for keyboard users */}
-                                    <Link component="button">{flight.flightNumber}</Link>
-                                </TableCell>
+                                <TableCell>{flight.flightNumber}</TableCell>
                                 <TableCell>{flight.scheduledDepartureDate}</TableCell>
                                 <TableCell>{flight.departureAirport} → {flight.arrivalAirport}</TableCell>
                                 <TableCell>{formatBrusselsTime(flight.std)}</TableCell>

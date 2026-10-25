@@ -6,7 +6,7 @@ export type UldBooking = {
     position: string | null
 }
 
-// sent by the backend: rightSide and leftSide pair up per row, nose to tail.
+// sent by the backend: rightSide and leftSide pair up per row, nose to tail
 export type FloorPlanLayout = {
     aircraftType: string
     nose: string[]

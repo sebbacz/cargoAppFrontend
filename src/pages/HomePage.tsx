@@ -1,21 +1,16 @@
-import {Alert, Button, Stack, Typography, CircularProgress} from '@mui/material'
+import {Button, Stack, Typography} from '@mui/material'
 import {Link} from 'react-router'
-import {FlightSummary} from '@/features/flights/components/FlightSummary'
-import {useFlights} from '@/features/flights/hooks/useFlights'
+import {FlightSummary} from '@/components/FlightSummary'
 
-
+// landing page
 export function HomePage() {
-    const {isLoading, isError, flights} = useFlights()
-
     return (
         <Stack spacing={4} sx={{maxWidth: 720}}>
             <div>
                 <Typography variant="h4" component="h1">Today</Typography>
                 <Typography color="text.secondary">Brussels local date · updates every 10 seconds.</Typography>
             </div>
-            {isLoading && <CircularProgress/>}
-            {isError && <Alert severity="error">Flights could not be loaded. Retrying every 10 seconds.</Alert>}
-            {flights && <FlightSummary flights={flights} />}
+            <FlightSummary/>
             <Stack direction="row">
                 <Button variant="outlined" component={Link} to="/flights">Open flights</Button>
             </Stack>
