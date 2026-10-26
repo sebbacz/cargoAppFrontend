@@ -2,8 +2,8 @@ import {TextField} from '@mui/material'
 import {useForm} from 'react-hook-form'
 import {zodResolver} from '@hookform/resolvers/zod'
 import {FormDialog} from '@/components/ui/FormDialog'
-import type {DelayType} from '@/types/Flight'
-import {type DelayFormData, delayFormSchema} from '@/types/schemas'
+import {DELAY_TYPE_LABEL, type DelayType} from '@/types/Flight'
+import {type DelayFormData, delayFormSchema, MAX_DELAY_MINUTES} from '@/types/schemas'
 
 interface DelayDialogProps {
     title: string
@@ -27,13 +27,13 @@ export function DelayDialog({title, initial, types, isPending, error, onSave, on
         <FormDialog title={title} submitLabel="Save" isPending={isPending} error={error}
                     onSubmit={handleSubmit(onSave)} onClose={onClose}>
             <TextField select label="Delay on" slotProps={{select: {native: true}}} {...register('type')}>
-                {types.map(t => <option key={t} value={t}>{t === 'DEPARTURE' ? 'Departure' : 'Arrival'}</option>)}
+                {types.map(t => <option key={t} value={t}>{DELAY_TYPE_LABEL[t]}</option>)}
             </TextField>
             <TextField
                 type="number"
                 label="Minutes"
                 error={!!errors.minutes}
-                helperText={errors.minutes?.message ?? '1 to 720 (12 hours)'}
+                helperText={errors.minutes?.message ?? `1 to ${MAX_DELAY_MINUTES} (12 hours)`}
                 {...register('minutes', {valueAsNumber: true})}
             />
             <TextField

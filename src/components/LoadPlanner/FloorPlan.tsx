@@ -1,4 +1,4 @@
-import type {FloorPlanLayout, UldBooking} from '../types'
+import type {FloorPlanLayout, UldBooking} from '@/types/Load'
 import styles from './FloorPlan.module.css'
 
 interface FloorPlanProps {
@@ -9,10 +9,9 @@ interface FloorPlanProps {
     onPositionClick: (position: string) => void
 }
 
-// deck the backend sends, nose to the left; each row has a right top and left bottom position.
+//  each row has a right top and left bottom position
 export function FloorPlan({layout, bookings, selectedUldCode, disabled, onPositionClick}: FloorPlanProps) {
-    // one utton per position;
-    // called for every position code the layout lists
+    // one button per position on the deck
     function position(code: string) {
         const uld = bookings.find(booking => booking.position === code)
         const isSelected = uld !== undefined && uld.uldCode === selectedUldCode
@@ -42,9 +41,9 @@ export function FloorPlan({layout, bookings, selectedUldCode, disabled, onPositi
         <div className={styles.scroll}>
             <div className={styles.deck}>
                 <div className={styles.nose}>
-                    {/*  747 nose (two stacked, then one); revisit if another aircraft type is added */}
-                    <div className={styles.column}>{layout.nose.slice(0, 2).map(position)}</div>
-                    {layout.nose.slice(2).map(position)}
+                    {/* 747 nose (two stacked, then one) */}
+                    <div className={styles.column}>{layout.nose.slice(0, 2).map(code => position(code))}</div>
+                    {layout.nose.slice(2).map(code => position(code))}
                 </div>
                 {layout.rightSide.map((right, i) => (
                     <div key={right} className={styles.column}>
@@ -52,7 +51,7 @@ export function FloorPlan({layout, bookings, selectedUldCode, disabled, onPositi
                         {layout.leftSide[i] && position(layout.leftSide[i])}
                     </div>
                 ))}
-                {layout.tail.map(position)}
+                {layout.tail.map(code => position(code))}
             </div>
             <ul className={styles.legend}>
                 <li><span className={`${styles.swatch} ${styles.empty}`}/>Empty</li>

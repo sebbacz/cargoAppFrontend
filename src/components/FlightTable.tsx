@@ -19,8 +19,9 @@ import {flightPath} from '@/utils/flightPath'
 import {formatBrusselsTime} from '@/utils/brusselsTime'
 import {FLIGHT_STATE_LABEL, FLIGHT_STATES} from '@/types/Flight'
 import {EstimateCell} from './EstimateCell'
-import {FlightStateChip} from './FlightStateChip'
+import {FlightStateBadge} from './FlightStateBadge'
 
+// every flight the planners follow, filtered by flight number, airport or state
 export function FlightTable() {
     const {isLoading, isError, flights} = useFlights()
     const navigate = useNavigate()
@@ -30,6 +31,7 @@ export function FlightTable() {
     if (isLoading) return <CircularProgress/>
     if (isError || !flights) return <Alert severity="error">Flights could not be loaded.</Alert>
 
+    // flight numbers and IATA airport codes are upper case
     const text = search.toUpperCase()
 
     const shownFlights = flights.filter(flight => {
@@ -71,6 +73,7 @@ export function FlightTable() {
                             <TableCell>Flight</TableCell>
                             <TableCell>Date</TableCell>
                             <TableCell>Route</TableCell>
+                            {/* scheduled, estimated and actual time of departure, then of arrival */}
                             <TableCell>STD</TableCell>
                             <TableCell>ETD</TableCell>
                             <TableCell>ATD</TableCell>
@@ -96,13 +99,14 @@ export function FlightTable() {
                                 <TableCell>{flight.flightNumber}</TableCell>
                                 <TableCell>{flight.scheduledDepartureDate}</TableCell>
                                 <TableCell>{flight.departureAirport} → {flight.arrivalAirport}</TableCell>
+                                {/* "+1" marks a time on the day after the scheduled departure */}
                                 <TableCell>{formatBrusselsTime(flight.std)}</TableCell>
                                 <EstimateCell estimated={flight.etd} scheduled={flight.std} reference={flight.std}/>
                                 <TableCell>{formatBrusselsTime(flight.atd, flight.std)}</TableCell>
                                 <TableCell>{formatBrusselsTime(flight.sta, flight.std)}</TableCell>
                                 <EstimateCell estimated={flight.eta} scheduled={flight.sta} reference={flight.std}/>
                                 <TableCell>{formatBrusselsTime(flight.ata, flight.std)}</TableCell>
-                                <TableCell><FlightStateChip state={flight.state}/></TableCell>
+                                <TableCell><FlightStateBadge state={flight.state}/></TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
