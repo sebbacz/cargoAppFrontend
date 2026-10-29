@@ -1,16 +1,15 @@
-import {useContext, useState} from 'react'
+import {useState} from 'react'
 import {Alert, Button, Stack} from '@mui/material'
-import SecurityContext from '@/context/SecurityContext'
-import {FLIGHT_PLANNER} from '@/types/User'
 import type {Flight} from '@/types/Flight'
 import {useRecordArrival, useRecordDeparture} from '@/hooks/useFlightMutations'
+import {useRoles} from '@/hooks/useRoles'
 import {ActualTimeDialog} from './ActualTimeDialog'
 
 interface ActualTimesSectionProps {
     flight: Flight
 }
 
-//  record flight  its departure, then its arrival
+// records the flight's actual departure, then its actual arrival
 export function ActualTimesSection({flight}: ActualTimesSectionProps) {
     const {
         recordDeparture,
@@ -25,7 +24,7 @@ export function ActualTimesSection({flight}: ActualTimesSectionProps) {
         reset: resetArrival
     } = useRecordArrival(flight)
     const [openDialog, setOpenDialog] = useState<'departure' | 'arrival' | null>(null)
-    const {loggedInUser} = useContext(SecurityContext)
+    const {isFlightPlanner} = useRoles()
 
     // opens the form to record the actual departure
     function openDeparture() {
@@ -45,11 +44,11 @@ export function ActualTimesSection({flight}: ActualTimesSectionProps) {
     }
 
     // nothing to record once landed, and only flight planners may record actual times
-    if (flight.state === 'LANDED' || !loggedInUser?.roles.includes(FLIGHT_PLANNER)) return null
+    if (flight.state === 'LANDED' || !isFlightPlanner) return null
 
     return (
         <Stack spacing={1}>
-            {/* The button stays available: the backend refuses with a reason until the load is final. */}
+            {/* button stays available even if   backend refuses with a reason */}
             {flight.state === 'SCHEDULED' && !flight.loadFinalised && (
                 <Alert severity="info">The load is not final yet; a departure can only be recorded once it is.</Alert>
             )}

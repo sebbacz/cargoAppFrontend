@@ -10,6 +10,7 @@ import {FlightDetailPage} from '@/pages/FlightDetailPage'
 import {FlightsPage} from '@/pages/FlightsPage'
 import {HomePage} from '@/pages/HomePage'
 import {LoadPlannerPage} from '@/pages/LoadPlannerPage'
+import {NotFoundPage} from '@/pages/NotFoundPage'
 
 const queryClient = new QueryClient()
 
@@ -29,6 +30,7 @@ function App() {
                                     <Route path="/flights" element={<FlightsPage/>}/>
                                     <Route path="/flights/:flightNumber/:date/:airport" element={<FlightDetailPage/>}/>
                                     <Route path="/cargo/:flightNumber/:date/:airport" element={<LoadPlannerPage/>}/>
+                                    <Route path="*" element={<NotFoundPage/>}/>
                                 </Routes>
                             </RouteGuard>
                         </Container>

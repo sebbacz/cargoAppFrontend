@@ -3,7 +3,7 @@ import axios from 'axios'
 // calls to backend carry the token
 export const backend = axios.create({baseURL: '/'})
 
-export function addAccessTokenToAuthHeader(token: string | undefined) {
+export function ado(token: string | undefined) {
     if (token) backend.defaults.headers.common['Authorization'] = `Bearer ${token}`
     else removeAccessTokenFromAuthHeader()
 }

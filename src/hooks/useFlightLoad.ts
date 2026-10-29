@@ -1,17 +1,13 @@
 import {useMutation, useQueryClient, useSuspenseQuery} from '@tanstack/react-query'
 import type {FlightKey} from '@/types/FlightKey'
 import {finaliseLoad, getFlightLoad, getLoadCheck, updatePosition} from '@/api/load'
-
-// every change to the load refreshes the same data
-function loadQueryKey(key: FlightKey) {
-    return ['load', key.flightNumber, key.scheduledDepartureDate, key.departureAirport]
-}
+import {queryKeys} from '@/lib/queryKeys'
 
 // Load of one flight, kept up to date while the cargo feed books new ULDs.
 // Suspends while it loads and throws when it fails: the page puts a Suspense and an error boundary around it.
 export function useFlightLoad(key: FlightKey) {
     const {data: load} = useSuspenseQuery({
-        queryKey: loadQueryKey(key),
+        queryKey: queryKeys.load(key),
         queryFn: () => getFlightLoad(key),
         refetchInterval: 10_000, // the cargo feed keeps booking ULDs
     })
@@ -24,7 +20,7 @@ export function usePlaceUld(key: FlightKey) {
     const queryClient = useQueryClient()
     const {mutate, isPending, isError, error, reset} = useMutation({
         mutationFn: ({uldCode, position}: { uldCode: string, position: string }) => updatePosition(key, uldCode, position),
-        onSuccess: () => queryClient.invalidateQueries({queryKey: loadQueryKey(key)}),
+        onSettled: () => queryClient.invalidateQueries({queryKey: queryKeys.load(key)}),
     })
     return {isPending, isError, error, reset, placeUld: mutate}
 }
@@ -41,7 +37,11 @@ export function useDeclareFinal(key: FlightKey) {
     const queryClient = useQueryClient()
     const {mutate, isPending, isError, error, reset} = useMutation({
         mutationFn: (softWarningsConfirmed: boolean) => finaliseLoad(key, softWarningsConfirmed),
-        onSuccess: () => queryClient.invalidateQueries({queryKey: loadQueryKey(key)}),
+        // the flight shows loadFinalised too, and only a final load lets it depart
+        onSettled: () => Promise.all([
+            queryClient.invalidateQueries({queryKey: queryKeys.load(key)}),
+            queryClient.invalidateQueries({queryKey: queryKeys.flights.all}),
+        ]),
     })
     return {isPending, isError, error, reset, declareFinal: mutate}
 }

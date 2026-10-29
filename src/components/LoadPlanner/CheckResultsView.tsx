@@ -1,5 +1,5 @@
 import {Alert, Stack} from '@mui/material'
-import type {CheckResult} from '../types'
+import type {CheckResult} from '@/types/Load'
 
 interface CheckResultsViewProps {
     results: CheckResult[]

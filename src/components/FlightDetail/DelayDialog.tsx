@@ -39,7 +39,7 @@ export function DelayDialog({title, initial, types, isPending, error, onSave, on
             <TextField
                 label="IATA delay code"
                 error={!!errors.code}
-                helperText={errors.code?.message}
+                helperText={errors.code?.message ?? 'Two digits or two letters, e.g. 93'}
                 {...register('code')}
             />
             <TextField
