@@ -1,6 +1,6 @@
-export type FlightState = 'SCHEDULED' | 'DEPARTED' | 'LANDED'
+export const FLIGHT_STATES = ['SCHEDULED', 'DEPARTED', 'LANDED'] as const
 
-export const FLIGHT_STATES: FlightState[] = ['SCHEDULED', 'DEPARTED', 'LANDED']
+export type FlightState = (typeof FLIGHT_STATES)[number]
 
 export const FLIGHT_STATE_LABEL: Record<FlightState, string> = {
     SCHEDULED: 'Scheduled',
@@ -8,7 +8,14 @@ export const FLIGHT_STATE_LABEL: Record<FlightState, string> = {
     LANDED: 'Landed',
 }
 
-export type DelayType = 'DEPARTURE' | 'ARRIVAL'
+export const DELAY_TYPES = ['DEPARTURE', 'ARRIVAL'] as const
+
+export type DelayType = (typeof DELAY_TYPES)[number]
+
+export const DELAY_TYPE_LABEL: Record<DelayType, string> = {
+    DEPARTURE: 'Departure',
+    ARRIVAL: 'Arrival',
+}
 
 export type Delay = {
     id: string
