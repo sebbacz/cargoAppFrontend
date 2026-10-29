@@ -8,7 +8,7 @@ export function HomePage() {
         <Stack spacing={4} sx={{maxWidth: 720}}>
             <div>
                 <Typography variant="h4" component="h1">Today</Typography>
-                <Typography color="text.secondary">Brussels local date · updates every 10 seconds.</Typography>
+                <Typography color="text.secondary">Brussels local date </Typography>
             </div>
             <FlightSummary/>
             <Stack direction="row">
