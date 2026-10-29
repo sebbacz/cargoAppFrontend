@@ -11,7 +11,8 @@ export const delayFormSchema = z.object({
         .int('Whole minutes only')
         .min(1, 'At least 1 minute')
         .max(MAX_DELAY_MINUTES, `At most ${MAX_DELAY_MINUTES} minutes (12 hours)`),
-    code: z.string().trim().min(1, 'Required'),
+    // IATA delay codes are two digits (93), or the two-letter alpha form of the same code (RL)
+    code: z.string().trim().toUpperCase().regex(/^(\d{2}|[A-Z]{2})$/, 'Two digits (e.g. 93) or two letters (e.g. RL)'),
     description: z.string().trim().min(1, 'Required'),
 })
 
@@ -27,6 +28,9 @@ export const actualTimeFormSchema = z.object({
 export type ActualTimeFormData = z.infer<typeof actualTimeFormSchema>
 
 // check backend answer
+
+const isoDateTime = z.union([z.iso.datetime({offset: true}), z.iso.datetime({offset: true, precision: -1})])
+
 const delaySchema = z.object({
     id: z.string(),
     type: z.enum(DELAY_TYPES),
@@ -42,12 +46,12 @@ export const flightSchema = z.object({
     arrivalAirport: z.string(),
     aircraftRegistration: z.string(),
     state: z.enum(FLIGHT_STATES),
-    std: z.iso.datetime({offset: true}),
-    sta: z.iso.datetime({offset: true}),
-    etd: z.iso.datetime({offset: true}),
-    eta: z.iso.datetime({offset: true}),
-    atd: z.iso.datetime({offset: true}).nullable(),
-    ata: z.iso.datetime({offset: true}).nullable(),
+    std: isoDateTime,
+    sta: isoDateTime,
+    etd: isoDateTime,
+    eta: isoDateTime,
+    atd: isoDateTime.nullable(),
+    ata: isoDateTime.nullable(),
     loadFinalised: z.boolean(),
     delays: z.array(delaySchema),
 })
@@ -74,4 +78,17 @@ export const flightLoadSchema = z.object({
         tail: z.array(z.string()),
         cargoDoor: z.string(),
     }),
+})
+
+// result of the load checks
+export const checkReportSchema = z.object({
+    allHardChecksPassed: z.boolean(),
+    hasSoftWarnings: z.boolean(),
+    results: z.array(z.object({
+        name: z.string(),
+        kind: z.enum(['HARD', 'SOFT']),
+        passed: z.boolean(),
+        reason: z.string(),
+
+    })),
 })
