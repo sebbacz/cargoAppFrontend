@@ -1,16 +1,15 @@
-import {useContext, useState} from 'react'
+import {useState} from 'react'
 import {Alert, Button, Chip, Paper, Stack, Typography} from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import {Link} from 'react-router'
-import {isAxiosError} from 'axios'
 import {FormDialog} from '@/components/ui/FormDialog'
-import SecurityContext from '@/context/SecurityContext'
-import {LOAD_PLANNER} from '@/types/User'
 import {errorMessage} from '@/utils/errorMessage'
 import type {CheckReport} from '@/types/Load'
 import type {FlightKey} from '@/types/FlightKey'
 import {flightPath} from '@/utils/flightPath'
 import {useCheckLoad, useDeclareFinal, useFlightLoad, usePlaceUld} from '@/hooks/useFlightLoad'
+import {useRoles} from '@/hooks/useRoles'
+import {refusedReport} from '@/api/load'
 import {CheckResultsView} from './CheckResultsView'
 import {FloorPlan} from './FloorPlan'
 import {UldList} from './UldList'
@@ -19,7 +18,7 @@ interface LoadPlannerProps {
     flightKey: FlightKey
 }
 
-// Planning the load: pick a ULD, place it on the deck, check the load and declare it final.
+// planning the load ->>>> pick a ULD, place it on the deck, check the load and declare it final
 export function LoadPlanner({flightKey}: LoadPlannerProps) {
     const {load} = useFlightLoad(flightKey)
     const {placeUld, error: placeError, reset: resetPlace} = usePlaceUld(load)
@@ -28,12 +27,12 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
     const [selectedUldCode, setSelectedUldCode] = useState<string | null>(null)
     const [report, setReport] = useState<CheckReport | null>(null)
     const [confirming, setConfirming] = useState(false)
-    const {loggedInUser} = useContext(SecurityContext)
-    // only a load planner changes an open load; everyone else sees it read-only
-    const readOnly = load.finalised || !loggedInUser?.roles.includes(LOAD_PLANNER)
+    const {isLoadPlanner} = useRoles()
+    // only a load planner changes an open load; everyone else sees it readlolny
+    const readOnly = load.finalised || !isLoadPlanner
     const error = placeError ?? checkError ?? finalError
 
-    // Called before every action, so an old error does not stay on screen after a later success.
+    // called before every action
     function clearErrors() {
         resetPlace()
         resetCheck()
@@ -45,7 +44,7 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
         setSelectedUldCode(selectedUldCode === uldCode ? null : uldCode)
     }
 
-    // Places the selected ULD here, or selects the ULD already standing on this position.
+    // places the selected ULD here, or selects the ULD already standing on this position
     function handlePositionClick(position: string) {
         if (selectedUldCode) {
             clearErrors()
@@ -56,13 +55,13 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
         }
     }
 
-    // Shows the planner whether the current load would pass the checks.
+    // shows the planner whether the current load would pass the checks
     function handleCheck() {
         clearErrors()
         checkLoad(undefined, {onSuccess: setReport})
     }
 
-    // Check first: hard failures stop here, soft warnings need the planner's confirmation.
+    // soft warnings need the planners confirmation
     function handleDeclareFinal() {
         clearErrors()
         checkLoad(undefined, {
@@ -75,17 +74,18 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
         })
     }
 
-    // Declares the load final, so the flight can depart.
+    // declares the load final, so the flight can depart
     function finalise(softWarningsConfirmed: boolean) {
         declareFinal(softWarningsConfirmed, {
             onSuccess: finalReport => {
                 setReport(finalReport)
                 setConfirming(false)
             },
-            // a ULD booked since the check can still fail a hard check: the backend's 409 then carries the new report
+            // a ULD booked since the check can still fail a hard check
             onError: error => {
-                if (isAxiosError(error) && error.response?.data?.report) {
-                    setReport(error.response.data.report)
+                const newReport = refusedReport(error)
+                if (newReport) {
+                    setReport(newReport)
                     setConfirming(false)
                 }
             },
@@ -97,7 +97,8 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
     return (
         <Stack spacing={3}>
             <Stack direction="row" spacing={2} useFlexGap sx={{alignItems: 'center', flexWrap: 'wrap'}}>
-                <Button component={Link} to={`/flights/${flightPath(load)}`} startIcon={<ArrowBackIcon/>}>Flight</Button>
+                <Button component={Link} to={`/flights/${flightPath(load)}`}
+                        startIcon={<ArrowBackIcon/>}>Flight</Button>
                 <Typography variant="h4" component="h1">Load plan {load.flightNumber}</Typography>
                 {load.finalised && <Chip size="small" color="success" label="Load final"/>}
             </Stack>
@@ -130,7 +131,7 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
                         </Typography>
                     )}
                     {error && <Alert severity="error">{errorMessage(error)}</Alert>}
-                    {report && <CheckResultsView results={report.results} />}
+                    {report && <CheckResultsView results={report.results}/>}
                     {!readOnly && (
                         <Stack direction="row" spacing={1}>
                             <Button variant="outlined" loading={isCheckPending} onClick={handleCheck}>
@@ -155,7 +156,7 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
                         }}
                         onClose={() => setConfirming(false)}
                     >
-                        <CheckResultsView results={softWarnings} />
+                        <CheckResultsView results={softWarnings}/>
                         <Typography>All hard checks pass. Declare the load final despite these warnings?</Typography>
                     </FormDialog>
                 )}
