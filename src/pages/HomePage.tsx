@@ -1,4 +1,5 @@
 import {Button, Stack, Typography} from '@mui/material'
+import FlightIcon from '@mui/icons-material/Flight'
 import {Link} from 'react-router'
 import {FlightSummary} from '@/components/FlightSummary'
 
@@ -12,7 +13,7 @@ export function HomePage() {
             </div>
             <FlightSummary/>
             <Stack direction="row">
-                <Button variant="outlined" component={Link} to="/flights">Open flights</Button>
+                <Button variant="outlined" component={Link} to="/flights" startIcon={<FlightIcon/>}>Open flights</Button>
             </Stack>
         </Stack>
     )
