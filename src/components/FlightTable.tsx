@@ -1,6 +1,4 @@
-import {useState} from 'react'
 import {
-    Alert,
     CircularProgress,
     MenuItem,
     Paper,
@@ -15,21 +13,24 @@ import {
 } from '@mui/material'
 import {useNavigate} from 'react-router'
 import {useFlights} from '@/hooks/useFlights'
+import {useFlightSearchParams} from '@/hooks/useFlightSearchParams'
 import {flightPath} from '@/utils/flightPath'
 import {formatBrusselsTime} from '@/utils/brusselsTime'
 import {FLIGHT_STATE_LABEL, FLIGHT_STATES} from '@/types/Flight'
-import {EstimateCell} from './EstimateCell'
-import {FlightStateBadge} from './FlightStateBadge'
+import {EstimateCell} from '@/components/EstimateCell'
+import {FlightStateBadge} from '@/components/FlightStateBadge'
+import {LoadFailed} from '@/components/ui/LoadFailed'
 
 // every flight the planners follow, filtered by flight number, airport or state
 export function FlightTable() {
-    const {isLoading, isError, flights} = useFlights()
+    const {isLoading, isError, isFetching, refetch, flights} = useFlights()
     const navigate = useNavigate()
-    const [search, setSearch] = useState('')
-    const [state, setState] = useState('ALL')
+    const {search, state, setSearch, setState} = useFlightSearchParams()
 
     if (isLoading) return <CircularProgress/>
-    if (isError || !flights) return <Alert severity="error">Flights could not be loaded.</Alert>
+    if (!flights) return (
+        <LoadFailed message="Flights could not be loaded." isRetrying={isFetching} onRetry={() => refetch()}/>
+    )
 
     // flight numbers and IATA airport codes are upper case
     const text = search.toUpperCase()
@@ -44,6 +45,8 @@ export function FlightTable() {
 
     return (
         <Stack spacing={2}>
+            {/* a failed poll keeps the last list on screen */}
+            {isError && <LoadFailed message="Flights could not be refreshed. Showing the last known flights." isRetrying={isFetching} onRetry={() => refetch()}/>}
             <Stack direction="row" spacing={2}>
                 <TextField
                     label="Flight number or airport"

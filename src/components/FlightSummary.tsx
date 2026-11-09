@@ -1,14 +1,17 @@
-import {Alert, CircularProgress, Paper, Stack, Typography} from '@mui/material'
+import {CircularProgress, Paper, Stack, Typography} from '@mui/material'
 import {useFlights} from '@/hooks/useFlights'
 import {toDateTimeInput} from '@/utils/brusselsTime'
 import {FLIGHT_STATES} from '@/types/Flight'
-import {FlightStateBadge} from './FlightStateBadge'
+import {FlightStateBadge} from '@/components/FlightStateBadge'
+import {LoadFailed} from '@/components/ui/LoadFailed'
 
 // today board
 export function FlightSummary() {
-    const {isLoading, isError, flights} = useFlights()
+    const {isLoading, isError, isFetching, refetch, flights} = useFlights()
     if (isLoading) return <CircularProgress/>
-    if (isError || !flights) return <Alert severity="error">Flights could not be loaded. Retrying every 10 seconds.</Alert>
+    if (!flights) return (
+        <LoadFailed message="Flights could not be loaded." isRetrying={isFetching} onRetry={() => refetch()}/>
+    )
 
     const today = toDateTimeInput(new Date()).slice(0, 10) // "yyyy-mm-dd"
     const todaysFlights = flights.filter(flight => flight.scheduledDepartureDate === today)
@@ -16,6 +19,8 @@ export function FlightSummary() {
 
     return (
         <Stack spacing={3}>
+            {/* a failed poll keeps the last list on screen */}
+            {isError && <LoadFailed message="Flights could not be refreshed. Showing the last known flights." isRetrying={isFetching} onRetry={() => refetch()}/>}
             <div>
                 <Typography variant="h1" component="p">
                     {awaitingLoad}

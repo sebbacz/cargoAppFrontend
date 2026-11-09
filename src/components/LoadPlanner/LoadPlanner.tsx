@@ -1,6 +1,8 @@
 import {useState} from 'react'
 import {Alert, Button, Chip, Paper, Stack, Typography} from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import FactCheckIcon from '@mui/icons-material/FactCheck'
+import LockIcon from '@mui/icons-material/Lock'
 import {Link} from 'react-router'
 import {FormDialog} from '@/components/ui/FormDialog'
 import {errorMessage} from '@/utils/errorMessage'
@@ -134,10 +136,12 @@ export function LoadPlanner({flightKey}: LoadPlannerProps) {
                     {report && <CheckResultsView results={report.results}/>}
                     {!readOnly && (
                         <Stack direction="row" spacing={1}>
-                            <Button variant="outlined" loading={isCheckPending} onClick={handleCheck}>
+                            <Button variant="outlined" startIcon={<FactCheckIcon/>} loading={isCheckPending}
+                                    onClick={handleCheck}>
                                 Check load
                             </Button>
-                            <Button variant="contained" loading={isFinalPending} onClick={handleDeclareFinal}>
+                            <Button variant="contained" startIcon={<LockIcon/>} loading={isFinalPending}
+                                    onClick={handleDeclareFinal}>
                                 Declare final
                             </Button>
                         </Stack>

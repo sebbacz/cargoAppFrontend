@@ -20,13 +20,26 @@ export function formatBrusselsTime(iso: string | null, reference?: string): stri
 }
 
 
-// converts a form date/time (Brussels local) to a UTC timestamp for storage
+// sv-SE gives "yyyy-mm-dd hh:mm:ss", on the Brussels clock whatever zone the browser is in
+function brusselsClock(date: Date): string {
+    return date.toLocaleString('sv-SE', {timeZone: ZONE})
+}
+
+// how far the Brussels clock is ahead of UTC at this moment, in milliseconds
+function brusselsOffset(time: number): number {
+    return Date.parse(`${brusselsClock(new Date(time)).replace(' ', 'T')}Z`) - time
+}
+
+// converts a form date/time to a UTC timestamp
+// shortcut: 02:00-02:59 on the autumn clock change happens twice and reads as the second one, add a choice if planners need the first
 export function brusselsToUtc(local: string): string {
-    return new Date(local).toISOString()
+    const asUtc = Date.parse(`${local}Z`)
+    // read the offset twice: the first guess can land on the other side of a clock change
+    const guess = asUtc - brusselsOffset(asUtc)
+    return new Date(asUtc - brusselsOffset(guess)).toISOString()
 }
 
 // formats a stored date as local (Brussels) time to pre-fill a date/time field
 export function toDateTimeInput(date: Date): string {
-    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-    return local.toISOString().slice(0, 16)
+    return brusselsClock(date).slice(0, 16).replace(' ', 'T')
 }
