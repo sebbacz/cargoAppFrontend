@@ -1,12 +1,12 @@
-import {useContext, useState} from 'react'
+import {useState} from 'react'
 import {Button, IconButton, List, ListItem, ListItemText, Paper, Stack, Typography} from '@mui/material'
+import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import {FormDialog} from '@/components/ui/FormDialog'
-import SecurityContext from '@/context/SecurityContext'
-import {FLIGHT_PLANNER} from '@/types/User'
 import {DELAY_TYPE_LABEL, type Delay, type DelayType, type Flight, type FlightState} from '@/types/Flight'
 import {useAddDelay, useChangeDelay, useRemoveDelay} from '@/hooks/useFlightMutations'
+import {useRoles} from '@/hooks/useRoles'
 import {DelayDialog} from './DelayDialog'
 
 interface DelaySectionProps {
@@ -33,9 +33,9 @@ export function DelaySection({flight}: DelaySectionProps) {
     const [adding, setAdding] = useState(false)
     const [editing, setEditing] = useState<Delay | null>(null)
     const [removing, setRemoving] = useState<Delay | null>(null)
-    const {loggedInUser} = useContext(SecurityContext)
+    const {isFlightPlanner} = useRoles()
     // only a flight planner changes delays so everyone else just reads them
-    const allowed = loggedInUser?.roles.includes(FLIGHT_PLANNER) ? ALLOWED_DELAYS[flight.state] : []
+    const allowed = isFlightPlanner ? ALLOWED_DELAYS[flight.state] : []
 
     // opens the form to register a new delay
     function openAdd() {
@@ -66,7 +66,7 @@ export function DelaySection({flight}: DelaySectionProps) {
         <Paper>
             <Stack direction="row" sx={{alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.5}}>
                 <Typography variant="h6" component="h2">Delays</Typography>
-                {allowed.length > 0 && <Button size="small" onClick={openAdd}>Register delay</Button>}
+                {allowed.length > 0 && <Button size="small" startIcon={<AddIcon/>} onClick={openAdd}>Register delay</Button>}
             </Stack>
 
             {flight.delays.length === 0 && (

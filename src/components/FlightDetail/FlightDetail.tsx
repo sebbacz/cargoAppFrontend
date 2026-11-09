@@ -1,5 +1,6 @@
 import {Button, Chip, Stack, Typography} from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import Inventory2Icon from '@mui/icons-material/Inventory2'
 import {Link} from 'react-router'
 import {FlightStateBadge} from '@/components/FlightStateBadge'
 import {useFlight} from '@/hooks/useFlights'
@@ -24,7 +25,8 @@ export function FlightDetail({flightKey}: FlightDetailProps) {
                 <Typography variant="h4" component="h1">{flight.flightNumber}</Typography>
                 <FlightStateBadge state={flight.state}/>
                 {flight.loadFinalised && <Chip size="small" color="warning" label="Load final"/>}
-                <Button variant="outlined" component={Link} to={`/cargo/${flightPath(flight)}`} sx={{ml: 'auto'}}>
+                <Button variant="outlined" component={Link} to={`/cargo/${flightPath(flight)}`} sx={{ml: 'auto'}}
+                        startIcon={<Inventory2Icon/>}>
                     Load plan
                 </Button>
             </Stack>

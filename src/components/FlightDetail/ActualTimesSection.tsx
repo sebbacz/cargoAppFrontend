@@ -1,5 +1,7 @@
 import {useState} from 'react'
 import {Alert, Button, Stack} from '@mui/material'
+import FlightLandIcon from '@mui/icons-material/FlightLand'
+import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff'
 import type {Flight} from '@/types/Flight'
 import {useRecordArrival, useRecordDeparture} from '@/hooks/useFlightMutations'
 import {useRoles} from '@/hooks/useRoles'
@@ -54,8 +56,8 @@ export function ActualTimesSection({flight}: ActualTimesSectionProps) {
             )}
             <Stack direction="row">
                 {flight.state === 'SCHEDULED'
-                    ? <Button variant="contained" onClick={openDeparture}>Record departure</Button>
-                    : <Button variant="contained" onClick={openArrival}>Record arrival</Button>}
+                    ? <Button variant="contained" startIcon={<FlightTakeoffIcon/>} onClick={openDeparture}>Record departure</Button>
+                    : <Button variant="contained" startIcon={<FlightLandIcon/>} onClick={openArrival}>Record arrival</Button>}
             </Stack>
 
             {openDialog === 'departure' && (
