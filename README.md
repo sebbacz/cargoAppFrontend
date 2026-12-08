@@ -50,8 +50,4 @@ when something fails to load you get a Retry button instead of a blank page.
 
 ---
 
-## ❌ Unfinished / Planned Features
 
-- [ ] Unit tests for the pure functions in `utils/` (`pnpm test` is set up, the `tests/` folder is not there yet)
-- [ ] Drag and drop of ULDs onto the floor plan (now: select, then click)
-- [ ] Removing a ULD from a position again
